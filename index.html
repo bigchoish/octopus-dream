@@ -98,6 +98,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:16px}
 .pick{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:14px 10px;cursor:pointer;font:inherit;color:var(--ink);display:grid;justify-items:center;gap:6px;font-weight:600}
 .pick:hover{border-color:var(--coral)}.pick svg{width:84px;height:84px}.pick.new{border-style:dashed}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px 6px 6px;min-height:40px;font:inherit;font-size:14px;cursor:pointer}
+.sw i{width:26px;height:26px;border-radius:50%;background:linear-gradient(160deg,var(--c1),var(--c2));display:block}
+.sw.on{border-color:var(--c2);box-shadow:0 0 0 3px color-mix(in srgb,var(--c1) 35%,transparent);font-weight:700}
 nav[hidden]{display:none}
 </style>
 </head>
@@ -142,6 +146,17 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ymd=d=>d.toLocaleDateString('sv-SE');
 const today=()=>ymd(new Date());
 const PRESETS=['독서','운동','러닝','줄넘기','건축사시험공부','7시간 수면','6시간 수면','물 2리터','비타민 챙겨먹기','업무외 공부하기','밥해먹기','12시간 공복','샐러드 OR 포케'];
+const PALETTE={
+  coral:{name:'산호',body:'#ff8f7e',body2:'#ff6f61',hi:'#ffb3a6',pale:'#ffc9bf'},
+  peach:{name:'노을',body:'#ffad6b',body2:'#f58a3d',hi:'#ffcda3',pale:'#ffd9b8'},
+  lemon:{name:'레몬',body:'#ffd66b',body2:'#f2b632',hi:'#ffe9a8',pale:'#ffeab3'},
+  mint:{name:'민트',body:'#6fd6b4',body2:'#38b48f',hi:'#a8ead4',pale:'#bfeedd'},
+  sky:{name:'하늘',body:'#7cc0ff',body2:'#4d98ec',hi:'#b3daff',pale:'#c4e0ff'},
+  grape:{name:'포도',body:'#b59cff',body2:'#8d6cf0',hi:'#d6c8ff',pale:'#dcd0ff'},
+  pink:{name:'벚꽃',body:'#ff9cc6',body2:'#f26aa8',hi:'#ffc8de',pale:'#ffd3e5'}
+};
+const PKEYS=Object.keys(PALETTE);
+let hasColorCol=true;
 const CHECK='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 let sb=null,me=LS.get('octo_me'),gate='loading';
@@ -157,6 +172,9 @@ function rate(uid,date,e){const gs=goalsOf(uid);e=e||entry(uid,date);if(!gs.leng
 function logged(e){return !!e&&(Object.values(e.done||{}).some(v=>v&&v!==0)||(e.photos||[]).length>0||!!e.note)}
 function streak(uid){let d=new Date(),n=0;if(!logged(entry(uid,ymd(d))))d.setDate(d.getDate()-1);
   while(logged(entry(uid,ymd(d)))){n++;d.setDate(d.getDate()-1)}return n}
+function palKey(uid){const m=members.get(uid);if(m&&PALETTE[m.color])return m.color;
+  const ids=[...members.keys()].sort();const i=ids.indexOf(uid);return PKEYS[(i<0?0:i)%PKEYS.length]}
+function palOf(uid){return PALETTE[palKey(uid)]}
 function nameOf(uid){return members.get(uid)?.nick||'문어'}
 function photoSrc(p){return urls.get(p)||''}
 
@@ -164,11 +182,11 @@ function photoSrc(p){return urls.get(p)||''}
 let oid=0;
 function octo(flags,label,opt={}){
   const id='o'+(oid++),n=flags.filter(f=>f!==undefined).length,done=flags.filter(Boolean).length,r=n?done/n:0;
-  const BODY='#ff8f7e',BODY2='#ff6f61';
+  const P=opt.pal||PALETTE.coral,BODY=P.body,BODY2=P.body2;
   let arms='';
   for(const i of [0,7,1,6,2,5,3,4]){
     const x0=68+i*9.1,sp=(i-3.5)*10,ex=x0+sp,cur=i<4?-1:1,f=flags[i];
-    const col=f?`url(#${id}g)`:'#ffc9bf',op=f===undefined?.5:1;
+    const col=f?`url(#${id}g)`:P.pale,op=f===undefined?.5:1;
     const d=`M${x0} 96 C${x0} 122 ${ex} 120 ${ex} 140 C${ex} 152 ${ex+cur*5} 159 ${ex+cur*11} 156 C${ex+cur*16} 153 ${ex+cur*14} 145 ${ex+cur*9} 146`;
     arms+=`<path class="arm" d="${d}" fill="none" stroke="${col}" stroke-width="15" stroke-linecap="round" opacity="${op}"/>`;
     if(f)arms+=`<circle cx="${ex}" cy="134" r="2.3" fill="#fff" opacity=".75"/><circle cx="${ex+cur*1.2}" cy="144" r="2" fill="#fff" opacity=".75"/>`;
@@ -187,7 +205,7 @@ function octo(flags,label,opt={}){
   const zz=sleepy&&opt.big?`<text x="148" y="40" font-size="18" font-weight="700" fill="var(--mute)" font-family="sans-serif">z</text><text x="160" y="26" font-size="13" font-weight="700" fill="var(--mute)" font-family="sans-serif">z</text>`:'';
   return `<svg class="${opt.cls||''}" viewBox="0 0 200 200" role="img" aria-label="${esc(label)}">
   <defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BODY}"/><stop offset="1" stop-color="${BODY2}"/></linearGradient>
-  <radialGradient id="${id}h" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffb3a6"/><stop offset=".6" stop-color="${BODY}"/><stop offset="1" stop-color="${BODY2}"/></radialGradient></defs>
+  <radialGradient id="${id}h" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${P.hi}"/><stop offset=".6" stop-color="${BODY}"/><stop offset="1" stop-color="${BODY2}"/></radialGradient></defs>
   ${opt.big?'<ellipse cx="100" cy="176" rx="62" ry="6" fill="var(--pale)" opacity=".6"/>':''}
   <g class="${opt.big?'bob':''}">${arms}
   <path d="M100 16 C136 16 150 46 150 72 C150 98 128 108 100 108 C72 108 50 98 50 72 C50 46 64 16 100 16Z" fill="url(#${id}h)"/>
@@ -197,16 +215,14 @@ function octo(flags,label,opt={}){
 }
 function spread(rf){const f=Array(8).fill(undefined),n=rf.length;if(!n)return f;rf.forEach((v,i)=>{f[n===1?3:Math.round(i*7/(n-1))]=v});return f}
 function realFlags(uid,e){return goalsOf(uid).slice(0,8).map(g=>isDone(g,e?.done?.[g.id]))}
-function octoFor(uid,e,label,opt){return octo(spread(realFlags(uid,e)),label,opt)}
+function octoFor(uid,e,label,opt){return octo(spread(realFlags(uid,e)),label,{...(opt||{}),pal:palOf(uid)})}
 
 /* ---------- 데이터 ---------- */
 function errMsg(e){const m=String(e?.message||e||'');
   if(/anonymous/i.test(m))return 'Supabase에서 익명 로그인(Anonymous sign-ins)이 꺼져 있습니다.';
   if(/fetch|network/i.test(m))return '서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.';
   return m||'알 수 없는 오류가 발생했습니다.'}
-let signedAt=Date.now();
 async function load(){
-  if(Date.now()-signedAt>20*3600e3){urls.clear();signedAt=Date.now()}
   const from=new Date();from.setDate(from.getDate()-400);
   const [m,d]=await Promise.all([sb.from('members').select('*').order('joined'),
     sb.from('days').select('*').gte('date',ymd(from)).order('date',{ascending:false}).limit(5000)]);
@@ -283,7 +299,7 @@ function vGroup(){
   if(!ids.length)return empty('아직 문어가 없습니다','‘내 꿈 설정’에서 첫 문어가 되어 주세요.');
   const cards=ids.map(uid=>{const r=rate(uid,t);return `<div class="card member">${octoFor(uid,entry(uid,t),nameOf(uid)+' 오늘 현황',{})}
     <div style="flex:1"><h3>${esc(nameOf(uid))}${uid===me?' <span class="muted" style="font-weight:500">· 나</span>':''}</h3>
-    <div class="muted">오늘 ${Math.round(r*100)}% · 연속 ${streak(uid)}일</div><div class="bar"><i style="width:${Math.round(r*100)}%"></i></div>
+    <div class="muted">오늘 ${Math.round(r*100)}% · 연속 ${streak(uid)}일</div><div class="bar"><i style="width:${Math.round(r*100)}%;background:linear-gradient(90deg,${palOf(uid).hi},${palOf(uid).body2})"></i></div>
     <button class="chip" style="margin-top:12px" data-act="viewstats" data-uid="${esc(uid)}">기록 보기</button></div></div>`}).join('');
   const all=[];ids.forEach(uid=>(days.get(uid)||new Map()).forEach((e,date)=>{if(logged(e))all.push({uid,date,e})}));
   all.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:String(b.e.updated||'').localeCompare(String(a.e.updated||'')));
@@ -313,15 +329,16 @@ function vStats(){
   <h2 class="sec" style="font-size:18px">항목별 최근 30일</h2><div class="stats" style="margin-top:0">${stats}</div>`;
 }
 function vSetup(){
-  if(!st.setup){const m=(me&&members.get(me))||{};st.setup={nick:m.nick||'',goals:(m.goals||[]).map(g=>({...g}))}}
+  if(!st.setup){const m=(me&&members.get(me))||{};st.setup={nick:m.nick||'',color:me?palKey(me):PKEYS[members.size%PKEYS.length],goals:(m.goals||[]).map(g=>({...g}))}}
   const s=st.setup;
   const rows=s.goals.map((g,i)=>`<div class="editgoal"><input data-gl="${i}" value="${esc(g.label)}" placeholder="목표 이름" aria-label="목표 이름">
     <select data-gk="${i}" aria-label="형태"><option value="check" ${g.kind!=='number'?'selected':''}>체크</option><option value="number" ${g.kind==='number'?'selected':''}>숫자</option></select>
     ${g.kind==='number'?`<input class="u" data-gu="${i}" value="${esc(g.unit||'')}" placeholder="단위(회)" aria-label="단위">`:'<span></span>'}
     <button data-act="rmgoal" data-i="${i}" aria-label="목표 삭제">×</button></div>`).join('');
-  return `<div class="today"><div class="card hero">${octo(spread(s.goals.slice(0,8).map(()=>true)),'내 문어 미리보기',{big:true,cls:'octo'})}<p class="mood">${esc(s.nick||'이름 없는 문어')}</p><p class="muted">목표 ${s.goals.length}개 · 다리 ${s.goals.length}/8</p></div>
+  return `<div class="today"><div class="card hero">${octo(spread(s.goals.slice(0,8).map(()=>true)),'내 문어 미리보기',{big:true,cls:'octo',pal:PALETTE[s.color]})}<p class="mood">${esc(s.nick||'이름 없는 문어')}</p><p class="muted">목표 ${s.goals.length}개 · 다리 ${s.goals.length}/8</p></div>
     <div class="card"><h2>${me?'내 꿈 설정':'새 문어 만들기'}</h2>
     <h3>문어 이름</h3><input id="nick" value="${esc(s.nick)}" placeholder="예: 최상훈 문어" maxlength="20" style="width:100%">
+    <h3>문어 색깔</h3><div class="swatches" role="radiogroup" aria-label="문어 색깔">${PKEYS.map(k=>`<button type="button" class="sw ${s.color===k?'on':''}" role="radio" aria-checked="${s.color===k}" data-act="color" data-c="${k}" style="--c1:${PALETTE[k].body};--c2:${PALETTE[k].body2}"><i></i><span>${PALETTE[k].name}</span></button>`).join('')}</div>
     <h3>목표 (최대 8개)</h3>${rows||'<p class="muted">아래에서 목표를 추가해 주세요.</p>'}
     <button class="btn ghost" data-act="addgoal" ${s.goals.length>=8?'disabled':''} style="margin-top:4px">+ 목표 추가</button>
     <h3>노션에서 쓰던 목표</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${PRESETS.map(p=>`<button class="chip" data-act="preset" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>
@@ -359,6 +376,7 @@ $('#view').addEventListener('click',async e=>{
   if(a==='rmphoto'){const p=b.dataset.id;st.draft.photos=st.draft.photos.filter(x=>x!==p);st.dirty=true;saveDraft();paint();sb.storage.from(BUCKET).remove([p])}
   if(a==='addgoal'&&s.goals.length<8){s.goals.push({id:'g'+Date.now().toString(36),label:'',kind:'check',unit:''});paint()}
   if(a==='preset'&&s.goals.length<8&&!s.goals.some(g=>g.label===b.dataset.p)){const p=b.dataset.p,num=p==='줄넘기';s.goals.push({id:'g'+Date.now().toString(36)+s.goals.length,label:p,kind:num?'number':'check',unit:num?'회':''});paint()}
+  if(a==='color'){s.color=b.dataset.c;paint()}
   if(a==='rmgoal'){s.goals.splice(+b.dataset.i,1);paint()}
   if(a==='savesetup'){
     const nick=s.nick.trim().slice(0,20);
@@ -366,9 +384,12 @@ $('#view').addEventListener('click',async e=>{
     if(!nick){toast('문어 이름을 입력해 주세요.');return}
     if(!goals.length){toast('목표를 하나 이상 입력해 주세요.');return}
     b.disabled=true;
-    const q=me?sb.from('members').update({nick,goals,updated:new Date().toISOString()}).eq('id',me).select().single()
-              :sb.from('members').insert({nick,goals}).select().single();
-    const {data,error}=await q;b.disabled=false;
+    const run=withColor=>{const row={nick,goals,...(withColor?{color:s.color}:{})};
+      return me?sb.from('members').update({...row,updated:new Date().toISOString()}).eq('id',me).select().single()
+               :sb.from('members').insert(row).select().single()};
+    let {data,error}=await run(hasColorCol);
+    if(error&&/color/i.test(error.message||'')){hasColorCol=false;({data,error}=await run(false));if(!error)toast('색깔 저장 기능이 아직 서버에 준비되지 않아 이름과 목표만 저장했습니다.')}
+    b.disabled=false;
     if(error){toast('저장에 실패했습니다: '+errMsg(error));return}
     members.set(data.id,data);if(!me){me=data.id;LS.set('octo_me',me)}
     toast('저장했습니다.');st.setup=null;st.tab='today';paint()}
