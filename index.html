@@ -111,6 +111,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .sw{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px 6px 6px;min-height:40px;font:inherit;font-size:14px;cursor:pointer}
 .sw i{width:26px;height:26px;border-radius:50%;background:linear-gradient(160deg,var(--c1),var(--c2));display:block}
 .sw.on{border-color:var(--c2);box-shadow:0 0 0 3px color-mix(in srgb,var(--c1) 35%,transparent);font-weight:700}
+.comments{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.comments ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:10px}
+.cm{display:flex;gap:10px;align-items:flex-start}.cdot{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none}
+.cb{flex:1}.cb b{font-size:14px}.cb .muted{font-size:12px}.cb p{margin:2px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cx{border:0;background:none;color:var(--mute);font-size:18px;width:32px;height:32px;cursor:pointer;flex:none}
+.cform{display:flex;gap:8px}.cform input{flex:1;min-height:42px;border-radius:999px;padding:8px 16px;background:var(--bg)}
+.cbtn{border:0;border-radius:999px;padding:0 16px;min-height:42px;background:var(--lagoon);color:#fff;font:inherit;font-weight:700;cursor:pointer}.cbtn:disabled{opacity:.5}
 nav[hidden]{display:none}
 </style>
 </head>
@@ -245,6 +252,7 @@ async function load(){
   if(me&&(!members.has(me)||!mine.has(me))){me=null;LS.set('octo_me',null)}
   if(!me&&mine.size){me=[...mine].find(id=>members.has(id))||null;if(me)LS.set('octo_me',me)}
   await signPhotos(d.data.flatMap(r=>r.photos||[]));
+  await loadComments(ymd(from));
   countTotals();
 }
 async function countTotals(){
@@ -259,7 +267,7 @@ async function signPhotos(paths){
     if(!error)(data||[]).forEach(x=>{if(x.signedUrl)urls.set(x.path,x.signedUrl)});
   }
 }
-async function refresh(){if(gate!=='app'||st.busy)return;try{await load();render()}catch(e){setStatus(errMsg(e))}}
+async function refresh(){if(gate!=='app'||st.busy||typingComment())return;try{await load();render()}catch(e){setStatus(errMsg(e))}}
 let chain=Promise.resolve();
 function queue(fn){chain=chain.then(fn).catch(e=>{toast('저장에 실패했습니다: '+errMsg(e))});return chain}
 let saveTimer=null;
@@ -269,6 +277,31 @@ function saveDraft(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{
   queue(async()=>{const {error}=await sb.from('days').upsert(row,{onConflict:'member_id,date'});if(error)throw error;
     if(!days.has(me))days.set(me,new Map());days.get(me).set(date,row);st.dirty=false});
 },700)}
+
+const CT='comments',CCOLOR=uid=>palOf(uid).body2;
+/* ---------- 댓글 ---------- */
+const comments=new Map(),cdraft={};
+const ckey=(u,d)=>u+'|'+d;
+async function loadComments(from){
+  const {data,error}=await sb.from(CT).select('id,member_id,date,author_id,body,created_at').gte('date',from).order('created_at').limit(5000);
+  if(error){console.warn('comments',error.message);return}
+  comments.clear();data.forEach(c=>{const k=ckey(c.member_id,c.date);if(!comments.has(k))comments.set(k,[]);comments.get(k).push(c)})}
+function ago(t){const s=(Date.now()-new Date(t))/1000;if(s<60)return '방금';if(s<3600)return Math.floor(s/60)+'분 전';if(s<86400)return Math.floor(s/3600)+'시간 전';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()}
+function cCount(u,d){return (comments.get(ckey(u,d))||[]).length}
+function cBlock(u,d){const k=ckey(u,d),list=comments.get(k)||[],cid='c_'+k.replace(/[^a-zA-Z0-9]/g,'_');
+  const items=list.map(c=>{const canDel=me&&(mine.has(c.author_id)||mine.has(c.member_id));
+    return `<li class="cm"><span class="cdot" style="background:${CCOLOR(c.author_id)}"></span><div class="cb"><b>${esc(nameOf(c.author_id))}</b> <span class="muted">${esc(ago(c.created_at))}</span><p>${esc(c.body)}</p></div>${canDel?`<button class="cx" data-act="cdel" data-id="${esc(c.id)}" data-k="${esc(k)}" aria-label="댓글 삭제">×</button>`:''}</li>`}).join('');
+  const form=me?`<form class="cform" data-k="${esc(k)}"><input id="${cid}" data-ck="${esc(k)}" maxlength="300" placeholder="${u===me?'댓글에 답하기':'응원이나 피드백 남기기'}" value="${esc(cdraft[k]||'')}" autocomplete="off" aria-label="댓글"><button class="cbtn">등록</button></form>`
+    :`<p class="muted" style="margin:8px 0 0;font-size:13px">내 이름을 연결하면 댓글을 남길 수 있어요.</p>`;
+  return `<div class="comments">${list.length?`<ul>${items}</ul>`:''}${form}</div>`}
+async function sendComment(form){const k=form.dataset.k,inp=form.querySelector('input'),body=inp.value.trim().slice(0,300);if(!body||!me)return;
+  const [u,d]=k.split('|');const btn=form.querySelector('button');btn.disabled=true;
+  const {data,error}=await sb.from(CT).insert({member_id:u,date:d,author_id:me,body}).select('id,member_id,date,author_id,body,created_at').single();
+  btn.disabled=false;if(error){toast('댓글을 등록하지 못했습니다: '+errMsg(error));return}
+  if(!comments.has(k))comments.set(k,[]);comments.get(k).push(data);cdraft[k]='';paint()}
+async function delComment(id,k){const {error}=await sb.from(CT).delete().eq('id',id);if(error){toast('삭제하지 못했습니다: '+errMsg(error));return}
+  comments.set(k,(comments.get(k)||[]).filter(c=>c.id!==id));paint()}
+function typingComment(){const a=document.activeElement;return !!(a&&a.dataset&&a.dataset.ck!==undefined&&a.value)}
 
 /* ---------- 화면 ---------- */
 function moodText(n,done){if(!n)return '목표를 정해 주세요';if(done===0)return '아직 꿈나라예요. 첫 다리를 뻗어 볼까요?';if(done>=n)return '오늘의 꿈, 다 이뤘어요!';return `${n-done}개만 더 하면 완성이에요`}
@@ -313,7 +346,8 @@ function vToday(){
       <h3>한 줄 메모</h3>
       <textarea id="note" placeholder="오늘의 실천을 남겨 주세요">${esc(d.note)}</textarea>
       <p class="muted" style="margin:8px 0 0">입력하면 자동 저장됩니다.</p>
-    </div></div>`;
+    </div></div>
+    <div class="card" style="margin-top:20px"><h2 style="font-size:18px">${key===today()?'오늘':esc(key)} 인증에 달린 댓글 <span class="muted" style="font-weight:500;font-size:15px">${cCount(me,key)}</span></h2>${cBlock(me,key)}</div>`;
 }
 function vGroup(){
   const ids=[...members.keys()],t=today();
@@ -328,7 +362,8 @@ function vGroup(){
     <div class="who">${octoFor(uid,e,'',{})}<b>${esc(nameOf(uid))}</b></div><span class="muted">${esc(date)} · ${Math.round(rate(uid,date,e)*100)}%</span></div>
     <div class="tags">${goalsOf(uid).map(g=>{const v=e.done?.[g.id];return `<span class="tag ${isDone(g,v)?'on':''}">${esc(g.label)}${g.kind==='number'&&v?' '+esc(Number(v).toLocaleString())+esc(g.unit):''}</span>`}).join('')}</div>
     ${e.note?`<p style="margin:12px 0 0">${esc(e.note)}</p>`:''}
-    ${(e.photos||[]).length?`<div class="photos">${e.photos.map(p=>`<figure>${photoSrc(p)?`<img loading="lazy" src="${esc(photoSrc(p))}" alt="${esc(nameOf(uid))}의 인증 사진">`:''}</figure>`).join('')}</div>`:''}</div>`).join('');
+    ${(e.photos||[]).length?`<div class="photos">${e.photos.map(p=>`<figure>${photoSrc(p)?`<img loading="lazy" src="${esc(photoSrc(p))}" alt="${esc(nameOf(uid))}의 인증 사진">`:''}</figure>`).join('')}</div>`:''}
+    ${cBlock(uid,date)}</div>`).join('');
   return `<h2 class="sec" style="margin-top:8px">오늘의 문어들</h2><div class="grid">${cards}</div><h2 class="sec">인증 피드</h2><div class="feed">${feed||'<p class="muted">아직 인증이 없습니다.</p>'}</div>`;
 }
 function vStats(){
@@ -381,6 +416,7 @@ function paint(){
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.tab=b.dataset.tab;if(st.tab==='setup')st.setup=null;paint()});
 $('#view').addEventListener('submit',async e=>{
   e.preventDefault();
+  if(e.target.classList.contains('cform')){sendComment(e.target);return}
   if(e.target.id==='claimForm'){const pin=$('#pin').value,p2=$('#pin2');
     if(!/^[0-9]{4,8}$/.test(pin)){toast('PIN은 숫자 4~8자리입니다.');return}
     if(p2&&p2.value!==pin){toast('PIN 두 칸이 서로 다릅니다.');return}
@@ -413,6 +449,7 @@ $('#view').addEventListener('click',async e=>{
   if(a==='addgoal'&&s.goals.length<8){s.goals.push({id:'g'+Date.now().toString(36),label:'',kind:'check',unit:''});paint()}
   if(a==='preset'&&s.goals.length<8&&!s.goals.some(g=>g.label===b.dataset.p)){const p=b.dataset.p,num=p==='줄넘기';s.goals.push({id:'g'+Date.now().toString(36)+s.goals.length,label:p,kind:num?'number':'check',unit:num?'회':''});paint()}
   if(a==='color'){s.color=b.dataset.c;paint()}
+  if(a==='cdel'){delComment(b.dataset.id,b.dataset.k);return}
   if(a==='rmgoal'){s.goals.splice(+b.dataset.i,1);paint()}
   if(a==='savesetup'){
     const nick=s.nick.trim().slice(0,20);
@@ -430,6 +467,7 @@ $('#view').addEventListener('click',async e=>{
 });
 $('#view').addEventListener('input',e=>{
   const t=e.target,s=st.setup;
+  if(t.dataset.ck!==undefined){cdraft[t.dataset.ck]=t.value;return}
   if(t.dataset.chk!==undefined){st.draft.done[t.dataset.chk]=t.checked;st.dirty=true;saveDraft();paint()}
   else if(t.dataset.num!==undefined){st.draft.done[t.dataset.num]=t.value===''?0:Number(t.value);st.dirty=true;saveDraft()}
   else if(t.id==='note'){st.draft.note=t.value.slice(0,500);st.dirty=true;saveDraft()}
