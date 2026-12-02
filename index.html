@@ -248,6 +248,7 @@ function octoFor(uid,e,label,opt){return octo(spread(realFlags(uid,e)),label,{..
 
 /* ---------- 데이터 ---------- */
 function errMsg(e){const m=String(e?.message||e||'');
+  if(/locked/i.test(m))return '여러 번 틀려 15분 동안 잠겼습니다. 잠시 후 다시 시도해 주세요.';
   if(/anonymous/i.test(m))return 'Supabase에서 익명 로그인(Anonymous sign-ins)이 꺼져 있습니다.';
   if(/row-level security|violates|permission denied/i.test(m))return '본인 문어의 기록만 수정할 수 있습니다.';
   if(/fetch|network/i.test(m))return '서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.';
@@ -354,7 +355,7 @@ async function pushOff(){nst.busy=true;paintBell();
 function pushBox(){const s=nst.push;
   const msg={checking:'확인 중…',on:'이 기기에서 휴대폰 알림을 받고 있어요.',off:'댓글·인증 소식을 휴대폰 알림으로 받을 수 있어요.',denied:'이 기기에서 알림이 차단되어 있어요. 휴대폰 설정에서 이 앱(또는 브라우저)의 알림을 허용해 주세요.',
     'ios-home':'아이폰은 Safari에서 공유 → ‘홈 화면에 추가’ 한 뒤, 홈 화면 아이콘으로 열어야 알림을 켤 수 있어요.',unsupported:'이 브라우저는 휴대폰 알림을 지원하지 않아요.'}[s]||'';
-  const btn=!me?'':s==='on'?`<button class="nbtn ghost" data-nact="off" ${nst.busy?'disabled':''}>알림 끄기</button>`:s==='off'?`<button class="nbtn" data-nact="on" ${nst.busy?'disabled':''}>휴대폰 알림 켜기</button>`:'';
+  const btn=!me?'':s==='on'?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="nbtn" data-nact="test" ${nst.busy?'disabled':''}>테스트 알림 보내기</button><button class="nbtn ghost" data-nact="off" ${nst.busy?'disabled':''}>알림 끄기</button></div>`:s==='off'?`<button class="nbtn" data-nact="on" ${nst.busy?'disabled':''}>휴대폰 알림 켜기</button>`:'';
   return `<div class="npush"><b>휴대폰 알림</b><p>${esc(me?msg:'내 이름을 연결하면 휴대폰 알림을 켤 수 있어요.')}</p>${btn}</div>`}
 function paintBell(){let el=document.getElementById('bell');if(!el){el=document.createElement('div');el.id='bell';document.body.appendChild(el)}
   if(gate!=='app'){el.innerHTML='';return}
@@ -368,6 +369,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-nact]');
   const a=b.dataset.nact;
   if(a==='toggle'){nst.open=!nst.open;if(!nst.open)LS.set(SEEN_KEY,String(Date.now()));else if(nst.push==='checking')pushCheck().then(paintBell);paintBell()}
   if(a==='on')pushOn();if(a==='off')pushOff();
+  if(a==='test'){sb.rpc('push_test',{p_app:APP,p_member:me}).then(({data,error})=>toast(error?'보내지 못했습니다: '+errMsg(error):data?'테스트 알림을 보냈습니다. 잠시 후 휴대폰을 확인해 주세요.':'내 이름이 이 기기에 연결돼 있지 않습니다.'))}
   if(a==='go'){const ev=document.getElementById('bell')._ev||[],it=ev[+b.dataset.i];nst.open=false;LS.set(SEEN_KEY,String(Date.now()));if(it)GO_EVENT(it);paintBell()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nst.open){nst.open=false;LS.set(SEEN_KEY,String(Date.now()));paintBell()}});
 
@@ -493,6 +495,7 @@ $('#view').addEventListener('submit',async e=>{
     const {data,error}=await sb.rpc('claim_member',{m:st.claim,pin});btn.disabled=false;
     if(error){toast(errMsg(error));return}
     if(data==='wrong'){toast('PIN이 맞지 않습니다.');return}
+    if(data==='locked'){toast('PIN을 여러 번 틀려 15분 동안 잠겼습니다. 잠시 후 다시 시도해 주세요.');return}
     if(data!=='ok'){toast('연결하지 못했습니다. 다시 시도해 주세요.');return}
     mine.add(st.claim);me=st.claim;LS.set('octo_me',me);gate='app';st.tab='today';st.dirty=false;st.draftKey='';toast('이 기기에 내 문어를 연결했습니다.');paint();return}
   if(e.target.id!=='joinForm')return;
