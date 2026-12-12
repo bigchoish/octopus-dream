@@ -22,9 +22,9 @@
    LAYOUT: 물결로 끝나는 헤더, 알약형 탭, 그림자 카드. 700px 이하는 문어→체크리스트 순으로 쌓임 */
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f6f5,#0a1a1e);--card:light-dark(#ffffff,#11262b);--ink:light-dark(#13282e,#e9f2f0);
---mute:light-dark(#6b7f80,#93aaa8);--line:light-dark(#e6ecea,#1f3a40);
+--mute:light-dark(#56696a,#93aaa8);--line:light-dark(#e6ecea,#1f3a40);
 --lagoon:#134a52;--lagoon2:#1f7a80;--soft:light-dark(#e8f1ef,#173238);
---coral:#ff7b6b;--coral-d:#f0604f;--blush:light-dark(#ffe6e1,#3d2420);--pale:light-dark(#dbe7e5,#28474c);
+--coral:#ff7b6b;--coral-d:#f0604f;--coral-t:light-dark(#b8382c,#ff9a8c);--blush:light-dark(#ffe6e1,#3d2420);--pale:light-dark(#dbe7e5,#28474c);
 --shadow:0 1px 2px rgba(19,40,46,.05),0 10px 30px rgba(19,40,46,.07)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -52,7 +52,7 @@ main{max-width:1080px;margin:-18px auto 0;padding:0 max(5vw,16px) 64px;position:
 .mood{margin:8px 0 2px;font-weight:500}
 .meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
 .pill{font-size:13px;padding:5px 12px;border-radius:999px;background:var(--soft);color:var(--ink)}
-.pill.c{background:var(--blush);color:var(--coral-d)}
+.pill.c{background:var(--blush);color:var(--coral-t)}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 h2{font-size:22px}h3{font-size:15px;color:var(--mute);font-weight:600;margin:22px 0 10px}
 .goals{display:grid;gap:8px}
@@ -70,15 +70,15 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 textarea{width:100%;min-height:84px;resize:vertical;background:var(--bg);border-color:transparent}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .btn{border:0;border-radius:999px;padding:10px 20px;min-height:44px;font:inherit;font-weight:700;cursor:pointer;background:var(--lagoon);color:#fff}
-.btn.ghost{background:var(--soft);color:var(--ink)}.btn.coral{background:var(--coral)}
+.btn.ghost{background:var(--soft);color:var(--ink)}.btn.coral{background:var(--coral);color:#13282e}
 .btn:disabled{opacity:.45;cursor:default}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:36px;font:inherit;font-size:14px;cursor:pointer}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:44px;font:inherit;font-size:14px;cursor:pointer}
 .chip:hover{border-color:var(--coral)}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:12px}
 .photos:empty{display:none}
 .photos figure{margin:0;position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--soft)}
 .photos img{width:100%;height:100%;object-fit:cover;display:block}
-.photos figure button{position:absolute;top:6px;right:6px;border:0;border-radius:99px;width:28px;height:28px;background:rgba(0,0,0,.55);color:#fff;cursor:pointer}
+.photos figure button{position:absolute;top:0;right:0;border:0;width:44px;height:44px;background:radial-gradient(circle at 60% 40%,rgba(0,0,0,.6) 0 15px,transparent 16px);color:#fff;font-size:17px;padding:0 0 6px 8px;cursor:pointer}
 .muted{color:var(--mute);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .member{display:flex;gap:16px;align-items:center}.member svg{width:92px;height:92px;flex:none}
@@ -87,7 +87,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .feed{display:grid;gap:14px}
 .post .who{display:flex;align-items:center;gap:10px}.post .who svg{width:36px;height:36px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.tag{font-size:13px;padding:4px 11px;border-radius:999px;background:var(--soft);color:var(--mute)}.tag.on{background:var(--blush);color:var(--coral-d);font-weight:500}
+.tag{font-size:13px;padding:4px 11px;border-radius:999px;background:var(--soft);color:var(--mute)}.tag.on{background:var(--blush);color:var(--coral-t);font-weight:500}
 .sec{margin:36px 0 14px}
 .heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,15px);grid-auto-columns:15px;gap:4px;overflow-x:auto;padding-bottom:6px}
 .heat i{border-radius:4px;background:var(--soft)}
@@ -101,7 +101,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:no-preference){.bob{animation:bob 3.2s ease-in-out infinite;transform-origin:50% 60%}@keyframes bob{50%{transform:translateY(-5px)}}.arm{transition:stroke .45s}}
-@media(max-width:700px){.today{grid-template-columns:minmax(0,1fr)}.hero svg.octo{max-width:220px}.pct{font-size:48px}.editgoal{grid-template-columns:minmax(0,1fr) 96px 44px}.editgoal .u{grid-column:1/3}nav button{padding:9px 14px}}
+@media(max-width:700px){.today{grid-template-columns:minmax(0,1fr);gap:14px}.hero.now{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:14px;align-items:center;text-align:left;padding:14px 16px;border-radius:20px}.hero.now .bub{display:none}.hero.now svg.octo{grid-column:1;grid-row:1/4;width:84px;max-width:84px;margin:0}.hero.now>:not(svg){grid-column:2}.hero.now .pct{font-size:30px;margin:0}.hero.now .pct small{font-size:16px}.hero.now .mood{margin:2px 0 0;font-size:14px}.hero.now .meta{justify-content:flex-start;margin-top:6px;gap:6px}.hero.now .pill{font-size:12px;padding:3px 10px}.hero:not(.now) svg.octo{max-width:220px}.today>.card:not(.hero){padding:18px}.editgoal{grid-template-columns:minmax(0,1fr) 96px 44px}.editgoal .u{grid-column:1/3}nav button{padding:9px 14px}}
 .joinrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}.joinrow input{width:220px}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:16px}
 .pick{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:14px 10px;cursor:pointer;font:inherit;color:var(--ink);display:grid;justify-items:center;gap:6px;font-weight:600}
@@ -115,7 +115,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .comments ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:10px}
 .cm{display:flex;gap:10px;align-items:flex-start}.cdot{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none}
 .cb{flex:1}.cb b{font-size:14px}.cb .muted{font-size:12px}.cb p{margin:2px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
-.cx{border:0;background:none;color:var(--mute);font-size:18px;width:32px;height:32px;cursor:pointer;flex:none}
+.cx{border:0;background:none;color:var(--mute);font-size:18px;width:44px;height:44px;margin:-6px -8px 0 0;cursor:pointer;flex:none}
 .cform{display:flex;gap:8px}.cform input{flex:1;min-height:42px;border-radius:999px;padding:8px 16px;background:var(--bg)}
 .cbtn{border:0;border-radius:999px;padding:0 16px;min-height:42px;background:var(--lagoon);color:#fff;font:inherit;font-weight:700;cursor:pointer}.cbtn:disabled{opacity:.5}
 #bell{position:fixed;top:calc(14px + env(safe-area-inset-top));right:max(14px,calc(env(safe-area-inset-right) + 14px));z-index:50}
@@ -128,8 +128,26 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .ni{font-size:20px;line-height:1.3}.nt{display:grid;gap:1px;min-width:0}.nt b{font-size:14px}.nb{font-size:14px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.ns{font-size:12px;color:var(--mute)}
 .nempty{padding:18px 10px;color:var(--mute);font-size:14px;text-align:center}
 .npush{margin:8px;padding:14px;border-radius:16px;background:var(--soft)}.npush b{font-size:14px}.npush p{margin:4px 0 10px;font-size:13px;color:var(--mute)}
-.nbtn{border:0;border-radius:999px;padding:9px 16px;min-height:40px;background:var(--coral);color:#fff;font:inherit;font-weight:700;cursor:pointer}.nbtn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}.nbtn:disabled{opacity:.5}
+.nbtn{border:0;border-radius:999px;padding:9px 16px;min-height:40px;background:var(--coral);color:#13282e;font:inherit;font-weight:700;cursor:pointer}.nbtn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}.nbtn:disabled{opacity:.5}
 header .in{padding-right:56px}
+/* 첫 인증 안내 · 저장 상태 · 날짜 알림 */
+.guide{display:flex;gap:14px;align-items:center;background:var(--blush);border:1.5px solid var(--coral);border-radius:20px;padding:16px 18px;margin-bottom:16px}
+.guide svg{width:56px;height:56px;flex:none}.guide b{display:block;font-size:16px}.guide p{margin:2px 0 0;font-size:14px}
+.save{font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.save[data-s=saving]{color:var(--ink)}.save[data-s=saved]{background:light-dark(#dff3e4,#183a26);color:light-dark(#1d6b35,#8fdca8)}.save[data-s=error]{background:var(--blush);color:var(--coral-t)}
+.save:empty{display:none}
+.datebar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--soft);border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:12px;font-size:14px}
+.dates{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* 문어들: 오늘 현황 */
+.todaysum{display:grid;gap:14px}
+.todaysum .big{font-family:"IBM Plex Sans KR",sans-serif;font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.todaysum .big small{font-size:18px;color:var(--mute);font-weight:600}
+.waitlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.waitlist li{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 8px;border-radius:16px;background:var(--bg)}
+.waitlist li svg{width:40px;height:40px;flex:none}.waitlist li b{flex:1;font-weight:600}
+.cheer{border:0;border-radius:999px;min-height:44px;padding:0 16px;background:var(--lagoon);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.cheer:disabled{background:var(--soft);color:var(--mute);cursor:default}
+.copen{margin-top:12px}
 nav[hidden]{display:none}
 </style>
 </head>
@@ -190,7 +208,12 @@ const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 let sb=null,me=LS.get('octo_me'),gate='loading';
 const mine=new Set();const MCOLS='id,nick,goals,color,joined,updated';
 const members=new Map(),days=new Map(),totals=new Map(),urls=new Map();
-const st={tab:'today',date:today(),viewUid:null,draft:null,draftKey:'',dirty:false,setup:null,uploading:0,busy:false};
+const st={tab:'today',date:today(),viewUid:null,draft:null,draftKey:'',dirty:false,setup:null,uploading:0,busy:false,save:'',copen:null};
+const SAVE_TXT={saving:'저장 중…',saved:'저장됨',error:'저장 실패'};
+function setSave(v){st.save=v;const el=document.getElementById('saveState');if(el){el.dataset.s=v;el.textContent=SAVE_TXT[v]||''}}
+const mdK=k=>`${Number(k.slice(5,7))}월 ${Number(k.slice(8,10))}일`;
+const inKakao=/KAKAOTALK/i.test(navigator.userAgent);
+const CHEER='🐙 응원해요! 오늘 목표 하나만 체크해 볼까요?',CHEER_MARK='🐙 응원해요';
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
 function setStatus(m){$('#status').textContent=m||''}
@@ -284,11 +307,11 @@ async function refresh(){if(gate!=='app'||st.busy||typingComment())return;try{aw
 let chain=Promise.resolve();
 function queue(fn){chain=chain.then(fn).catch(e=>{toast('저장에 실패했습니다: '+errMsg(e))});return chain}
 let saveTimer=null;
-function saveDraft(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{
-  const d=st.draft;if(!d||!me)return;const date=st.date;
+function saveDraft(){clearTimeout(saveTimer);setSave('saving');saveTimer=setTimeout(()=>{
+  const d=st.draft;if(!d||!me){setSave('');return}const date=st.date;
   const row={member_id:me,date,done:d.done,note:d.note||'',photos:d.photos||[],updated:new Date().toISOString()};
-  queue(async()=>{const {error}=await sb.from('days').upsert(row,{onConflict:'member_id,date'});if(error)throw error;
-    if(!days.has(me))days.set(me,new Map());days.get(me).set(date,row);st.dirty=false});
+  queue(async()=>{const {error}=await sb.from('days').upsert(row,{onConflict:'member_id,date'});if(error){setSave('error');throw error}
+    if(!days.has(me))days.set(me,new Map());days.get(me).set(date,row);st.dirty=false;setSave('saved')});
 },700)}
 
 const CT='comments',CCOLOR=uid=>palOf(uid).body2;
@@ -301,17 +324,23 @@ async function loadComments(from){
   comments.clear();data.forEach(c=>{const k=ckey(c.member_id,c.date);if(!comments.has(k))comments.set(k,[]);comments.get(k).push(c)})}
 function ago(t){const s=(Date.now()-new Date(t))/1000;if(s<60)return '방금';if(s<3600)return Math.floor(s/60)+'분 전';if(s<86400)return Math.floor(s/3600)+'시간 전';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()}
 function cCount(u,d){return (comments.get(ckey(u,d))||[]).length}
-function cBlock(u,d){const k=ckey(u,d),list=comments.get(k)||[],cid='c_'+k.replace(/[^a-zA-Z0-9]/g,'_');
+function cBlock(u,d,fold){const k=ckey(u,d),list=comments.get(k)||[],cid='c_'+k.replace(/[^a-zA-Z0-9]/g,'_');
   const items=list.map(c=>{const canDel=me&&(mine.has(c.author_id)||mine.has(c.member_id));
     return `<li class="cm"><span class="cdot" style="background:${CCOLOR(c.author_id)}"></span><div class="cb"><b>${esc(nameOf(c.author_id))}</b> <span class="muted">${esc(ago(c.created_at))}</span><p>${esc(c.body)}</p></div>${canDel?`<button class="cx" data-act="cdel" data-id="${esc(c.id)}" data-k="${esc(k)}" aria-label="댓글 삭제">×</button>`:''}</li>`}).join('');
-  const form=me?`<form class="cform" data-k="${esc(k)}"><input id="${cid}" data-ck="${esc(k)}" maxlength="300" placeholder="${u===me?'댓글에 답하기':'응원이나 피드백 남기기'}" value="${esc(cdraft[k]||'')}" autocomplete="off" aria-label="댓글"><button class="cbtn">등록</button></form>`
+  const folded=fold&&me&&st.copen!==k&&!cdraft[k];
+  const form=folded?`<button class="chip copen" data-act="copen" data-k="${esc(k)}" data-cid="${esc(cid)}">${list.length?'댓글 달기':'응원 댓글 달기'}</button>`:me?`<form class="cform" data-k="${esc(k)}"><input id="${cid}" data-ck="${esc(k)}" maxlength="300" placeholder="${u===me?'댓글에 답하기':'응원이나 피드백 남기기'}" value="${esc(cdraft[k]||'')}" autocomplete="off" aria-label="댓글"><button class="cbtn">등록</button></form>`
     :`<p class="muted" style="margin:8px 0 0;font-size:13px">내 이름을 연결하면 댓글을 남길 수 있어요.</p>`;
   return `<div class="comments">${list.length?`<ul>${items}</ul>`:''}${form}</div>`}
 async function sendComment(form){const k=form.dataset.k,inp=form.querySelector('input'),body=inp.value.trim().slice(0,300);if(!body||!me)return;
   const [u,d]=k.split('|');const btn=form.querySelector('button');btn.disabled=true;
   const {data,error}=await sb.from(CT).insert({member_id:u,date:d,author_id:me,body}).select('id,member_id,date,author_id,body,created_at').single();
   btn.disabled=false;if(error){toast('댓글을 등록하지 못했습니다: '+errMsg(error));return}
-  if(!comments.has(k))comments.set(k,[]);comments.get(k).push(data);cdraft[k]='';paint()}
+  if(!comments.has(k))comments.set(k,[]);comments.get(k).push(data);cdraft[k]='';if(st.copen===k)st.copen=null;paint()}
+async function sendCheer(u,btn){if(!me||u===me)return;const d=today(),k=ckey(u,d);btn.disabled=true;
+  const {data,error}=await sb.from(CT).insert({member_id:u,date:d,author_id:me,body:CHEER}).select('id,member_id,date,author_id,body,created_at').single();
+  if(error){btn.disabled=false;toast('응원을 보내지 못했습니다: '+errMsg(error));return}
+  if(!comments.has(k))comments.set(k,[]);comments.get(k).push(data);toast(nameOf(u)+'에게 응원을 보냈어요.');paint()}
+function cheered(u){return (comments.get(ckey(u,today()))||[]).some(c=>c.author_id===me&&String(c.body).startsWith(CHEER_MARK))}
 async function delComment(id,k){const {error}=await sb.from(CT).delete().eq('id',id);if(error){toast('삭제하지 못했습니다: '+errMsg(error));return}
   comments.set(k,(comments.get(k)||[]).filter(c=>c.id!==id));paint()}
 function typingComment(){const a=document.activeElement;return !!(a&&a.dataset&&a.dataset.ck!==undefined&&a.value)}
@@ -381,7 +410,7 @@ function empty(title,body,extra){return `<div class="card empty">${octo(Array(8)
 function vGate(){
   if(gate==='loading')return `<div class="card empty"><p class="muted">불러오는 중…</p></div>`;
   if(gate==='passcode')return empty('문어의 꿈에 오신 걸 환영해요','함께하는 문어들에게 받은 그룹 암호를 입력해 주세요.',
-    `<form id="joinForm" class="joinrow"><input id="code" type="password" autocomplete="current-password" placeholder="그룹 암호" aria-label="그룹 암호" required><button class="btn coral">입장하기</button></form>`);
+    `<form id="joinForm" class="joinrow"><input id="code" type="password" autocomplete="current-password" placeholder="그룹 암호" aria-label="그룹 암호" required><button class="btn coral">입장하기</button></form>${inKakao?'<p class="muted" style="margin:16px auto 0;max-width:420px">카카오톡 안에서 열렸어요. 휴대폰 알림과 홈 화면 추가를 쓰려면 카카오톡 메뉴의 ‘다른 브라우저로 열기’로 다시 열어 주세요.</p>':''}`);
   if(gate==='pick'){const list=[...members.keys()].map(id=>`<button class="pick" data-act="pickme" data-uid="${esc(id)}">${octoFor(id,entry(id,today()),'',{})}<span>${esc(nameOf(id))}</span>${mine.has(id)?'<small class="muted">이 기기에 연결됨</small>':''}</button>`).join('');
     return `<div class="card"><h2>나는 어떤 문어인가요?</h2><p class="muted">내 문어를 고르고 개인 PIN을 입력하면 이 기기에서 기록할 수 있어요. 다른 문어의 기록은 보기만 할 수 있습니다.</p>
     <div class="picks">${list}<button class="pick new" data-act="newme">${octo(Array(8).fill(undefined),'',{neutral:true})}<span>+ 새 문어 만들기</span></button></div>
@@ -397,20 +426,23 @@ function vGate(){
 function vToday(){
   if(!me)return empty('지금은 둘러보기 중이에요','내 문어를 이 기기에 연결하면 오늘 인증을 기록할 수 있습니다.','<button class="btn coral" data-act="backpick">내 문어 연결하기</button>');
   const key=st.date;
-  if(st.draftKey!==key||!st.dirty){const e=entry(me,key)||{};st.draft={done:{...(e.done||{})},note:e.note||'',photos:[...(e.photos||[])]};st.draftKey=key}
+  if(st.draftKey!==key||!st.dirty){if(st.draftKey!==key)st.save='';const e=entry(me,key)||{};st.draft={done:{...(e.done||{})},note:e.note||'',photos:[...(e.photos||[])]};st.draftKey=key}
   const d=st.draft,gs=goalsOf(me),r=rate(me,key,d),dn=gs.filter(g=>isDone(g,d.done[g.id])).length;
   const goals=gs.map(g=>{const on=isDone(g,d.done[g.id]);return g.kind==='number'
     ?`<label class="goal ${on?'on':''}" for="g_${esc(g.id)}"><span class="lbl">${esc(g.label)}</span><input type="number" inputmode="numeric" min="0" id="g_${esc(g.id)}" data-num="${esc(g.id)}" value="${esc(d.done[g.id]||'')}" placeholder="0"><span class="unit">${esc(g.unit)}</span></label>`
     :`<label class="goal ${on?'on':''}"><input type="checkbox" id="g_${esc(g.id)}" data-chk="${esc(g.id)}" ${on?'checked':''}><span class="tick">${CHECK}</span><span class="lbl">${esc(g.label)}</span></label>`}).join('');
   const ph=(d.photos||[]).map(p=>`<figure>${photoSrc(p)?`<img loading="lazy" src="${esc(photoSrc(p))}" alt="인증 사진">`:''}<button data-act="rmphoto" data-id="${esc(p)}" aria-label="사진 삭제">×</button></figure>`).join('');
-  return `<div class="today">
-    <div class="card hero"><span class="bub" style="width:14px;height:14px;left:12%;top:18%"></span><span class="bub" style="width:8px;height:8px;left:18%;top:30%"></span><span class="bub" style="width:10px;height:10px;right:14%;top:24%"></span>
+  const first=!logged(d)&&![...(days.get(me)||new Map()).values()].some(logged),isToday=key===today();
+  const guide=first?`<div class="guide">${octoFor(me,d,'',{})}<div><b>첫 인증을 해 볼까요?</b><p>아래에서 오늘 목표 하나만 체크해 보세요. 체크하면 바로 저장되고 문어 다리가 산호빛으로 물들어요.</p>${inKakao?'<p class="muted" style="margin-top:6px">휴대폰 알림을 받으려면 카카오톡 메뉴의 ‘다른 브라우저로 열기’로 열어 주세요.</p>':''}</div></div>`:'';
+  return `${guide}<div class="today">
+    <div class="card hero now"><span class="bub" style="width:14px;height:14px;left:12%;top:18%"></span><span class="bub" style="width:8px;height:8px;left:18%;top:30%"></span><span class="bub" style="width:10px;height:10px;right:14%;top:24%"></span>
       ${octoFor(me,d,'오늘 달성 문어',{big:true,cls:'octo'})}
       <div class="pct">${Math.round(r*100)}<small>%</small></div>
       <p class="mood">${esc(moodText(gs.length,dn))}</p>
       <div class="meta"><span class="pill">${esc(nameOf(me))}</span><span class="pill c">연속 ${streak(me)}일</span></div></div>
     <div class="card">
-      <div class="head"><h2>오늘의 인증</h2><input type="date" id="date" value="${esc(key)}" max="${today()}" aria-label="인증 날짜"></div>
+      <div class="head"><h2>${isToday?'오늘의 인증':esc(mdK(key))+' 인증'}</h2><div class="dates"><span class="save" id="saveState" data-s="${esc(st.save)}" role="status" aria-live="polite">${SAVE_TXT[st.save]||''}</span><input type="date" id="date" value="${esc(key)}" max="${today()}" aria-label="다른 날짜 고르기"></div></div>
+      ${isToday?'':`<div class="datebar"><span><b>${esc(mdK(key))}</b> 기록을 고치는 중이에요.</span><button class="chip" data-act="gotoday">오늘로 돌아가기</button></div>`}
       <div class="goals">${goals||'<p class="muted">목표가 없습니다.</p>'}</div>
       <h3>인증 사진</h3>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn ghost" data-act="pick" ${st.uploading?'disabled':''}>${st.uploading?`올리는 중… (${st.uploading})`:'+ 사진 추가'}</button><span class="muted">자동으로 1280px로 줄여 저장해요</span></div>
@@ -428,6 +460,10 @@ function vGroup(){
     <div style="flex:1"><h3>${esc(nameOf(uid))}${uid===me?' <span class="muted" style="font-weight:500">· 나</span>':''}</h3>
     <div class="muted">오늘 ${Math.round(r*100)}% · 연속 ${streak(uid)}일</div><div class="bar"><i style="width:${Math.round(r*100)}%;background:linear-gradient(90deg,${palOf(uid).hi},${palOf(uid).body2})"></i></div>
     <button class="chip" style="margin-top:12px" data-act="viewstats" data-uid="${esc(uid)}">기록 보기</button></div></div>`}).join('');
+  const doneIds=ids.filter(u=>logged(entry(u,t))),wait=ids.filter(u=>!logged(entry(u,t)));
+  const waitRows=wait.map(u=>`<li>${octoFor(u,entry(u,t),'',{})}<b>${esc(nameOf(u))}${u===me?' <span class="muted" style="font-weight:500">· 나</span>':''}</b>${u===me?'<button class="cheer" data-act="go" data-tab="today">인증하러 가기</button>':me?(cheered(u)?'<button class="cheer" disabled>응원 보냄</button>':`<button class="cheer" data-act="cheer" data-uid="${esc(u)}">응원 보내기</button>`):''}</li>`).join('');
+  const summary=`<div class="card todaysum"><div><div class="muted">오늘 인증한 문어</div><div class="big">${doneIds.length}<small> / ${ids.length}명</small></div></div>
+    ${wait.length?`<div><h3 style="margin:0 0 8px">아직 인증 전이에요</h3><ul class="waitlist">${waitRows}</ul>${me?'<p class="muted" style="margin:8px 0 0;font-size:13px">응원은 그 문어의 오늘 기록에 댓글로 남고, 휴대폰 알림을 켠 문어에게는 알림으로도 가요. 한 문어에게 하루 한 번 보낼 수 있어요.</p>':''}</div>`:'<p style="margin:0;font-weight:500">오늘은 모든 문어가 인증했어요!</p>'}</div>`;
   const all=[];ids.forEach(uid=>(days.get(uid)||new Map()).forEach((e,date)=>{if(logged(e))all.push({uid,date,e})}));
   all.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:String(b.e.updated||'').localeCompare(String(a.e.updated||'')));
   const feed=all.slice(0,40).map(({uid,date,e})=>`<div class="card post"><div class="head" style="margin:0">
@@ -435,8 +471,8 @@ function vGroup(){
     <div class="tags">${goalsOf(uid).map(g=>{const v=e.done?.[g.id];return `<span class="tag ${isDone(g,v)?'on':''}">${esc(g.label)}${g.kind==='number'&&v?' '+esc(Number(v).toLocaleString())+esc(g.unit):''}</span>`}).join('')}</div>
     ${e.note?`<p style="margin:12px 0 0">${esc(e.note)}</p>`:''}
     ${(e.photos||[]).length?`<div class="photos">${e.photos.map(p=>`<figure>${photoSrc(p)?`<img loading="lazy" src="${esc(photoSrc(p))}" alt="${esc(nameOf(uid))}의 인증 사진">`:''}</figure>`).join('')}</div>`:''}
-    ${cBlock(uid,date)}</div>`).join('');
-  return `<h2 class="sec" style="margin-top:8px">오늘의 문어들</h2><div class="grid">${cards}</div><h2 class="sec">인증 피드</h2><div class="feed">${feed||'<p class="muted">아직 인증이 없습니다.</p>'}</div>`;
+    ${cBlock(uid,date,true)}</div>`).join('');
+  return `${summary}<h2 class="sec">오늘의 문어들</h2><div class="grid">${cards}</div><h2 class="sec">인증 피드</h2><div class="feed">${feed||'<p class="muted">아직 인증이 없습니다.</p>'}</div>`;
 }
 function vStats(){
   const ids=[...members.keys()];if(!ids.length)return empty('기록이 없습니다','문어가 생기면 여기에서 기록을 볼 수 있어요.');
@@ -524,6 +560,9 @@ $('#view').addEventListener('click',async e=>{
   if(a==='preset'&&s.goals.length<8&&!s.goals.some(g=>g.label===b.dataset.p)){const p=b.dataset.p,num=p==='줄넘기';s.goals.push({id:'g'+Date.now().toString(36)+s.goals.length,label:p,kind:num?'number':'check',unit:num?'회':''});paint()}
   if(a==='color'){s.color=b.dataset.c;paint()}
   if(a==='cdel'){delComment(b.dataset.id,b.dataset.k);return}
+  if(a==='cheer'){sendCheer(b.dataset.uid,b);return}
+  if(a==='copen'){st.copen=b.dataset.k;paint();document.getElementById(b.dataset.cid)?.focus();return}
+  if(a==='gotoday'){st.date=today();st.dirty=false;paint();return}
   if(a==='rmgoal'){s.goals.splice(+b.dataset.i,1);paint()}
   if(a==='savesetup'){
     const nick=s.nick.trim().slice(0,20);
